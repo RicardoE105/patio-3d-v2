@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backyard & Covered Lanai · Lot 329 · 3D Model</title>
+<style>
+  :root {
+    --ink: #1d2730;
+    --muted: #66727d;
+    --line: rgba(29, 39, 48, 0.12);
+    --accent: #c4501a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #e4eaef;
+    color: var(--ink);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #scene { position: fixed; inset: 0; }
+  .panel {
+    position: fixed;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(20, 30, 40, 0.1);
+  }
+  #info { top: 16px; left: 16px; width: 268px; padding: 14px 16px 12px; }
+  #info h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+  #info .sub { margin: 2px 0 10px; color: var(--muted); font-size: 12px; }
+  #info .size { margin: 0 0 12px; }
+  #info .size b { font-size: 14px; }
+  #info .size span { color: var(--muted); font-size: 12px; }
+  .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+  .views button {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .views button:hover { border-color: rgba(29, 39, 48, 0.3); }
+  .views button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .toggles label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; user-select: none; }
+  #help { left: 16px; bottom: 16px; padding: 8px 12px; color: var(--muted); font-size: 12px; }
+  #readout {
+    right: 16px;
+    bottom: 16px;
+    min-width: 230px;
+    padding: 8px 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+  .tag.dim { background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
+  .tag.origin { background: var(--accent); color: #fff; }
+  .tag.easement { background: rgba(196, 80, 26, 0.9); color: #fff; font-size: 10px; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="info" class="panel">
+  <h1>Backyard &amp; Lanai</h1>
+  <p class="sub">Lot 329 · Bridgewalk · Residence #5612 · v2</p>
+  <p class="size"></p>
+  <div class="views">
+    <button data-view="aerial">3D</button>
+    <button data-view="top">Top</button>
+    <button data-view="lanai">Lanai</button>
+    <button data-view="lounge">Lounge</button>
+    <button data-view="kitchen">Kitchen</button>
+    <button data-view="rear">From Fence</button>
+    <button data-view="side">Side</button>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="show-grid" checked /> 5 ft grid</label>
+    <label><input type="checkbox" id="show-labels" checked /> Labels and dimensions</label>
+    <label><input type="checkbox" id="show-easement" checked /> 5' easement lines</label>
+    <label><input type="checkbox" id="show-upper" checked /> Upper floor &amp; roof</label>
+    <label><input type="checkbox" id="show-ext-roof" checked /> Extension roof</label>
+    <label><input type="checkbox" id="lower-screens" checked /> Motorized mosquito screens</label>
+    <label><input type="checkbox" id="run-fans" checked /> Ceiling fans</label>
+    <label><input type="checkbox" id="cove-lights" checked /> Perimeter cove lighting</label>
+    <label><input type="checkbox" id="open-slider" /> Open lanai sliding door</label>
+  </div>
+</div>
+
+<div id="help" class="panel">Drag to orbit · right-drag to pan · scroll to zoom</div>
+<div id="readout" class="panel">Point at the yard to read x / z (ft)</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildPatioExtension } from './patio-extension.js?v=8';
+import { buildArgentineKitchen } from './kitchen.js?v=8';
+import { buildDiningArea } from './dining.js?v=8';
+import { buildLoungeArea } from './lounge.js?v=8';
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MEASUREMENTS, in feet (1 Three.js unit = 1 ft)
+   Source: Lot 329 Survey (Bridgewalk Phase 1B 2A & 2B, Residence #5612)
+           + Covered Lanai floor plan (10'-0" × 12'-0")
+
+   Coordinates:
+     Origin (0, 0, 0) = ground level where the left property line meets the
+     rear line of the house (rear edge of Covered Lanai / rear house wall).
+       x = 0 … 50  (left property line → right property line)
+           0 … 5   : 5'-0" left side yard / easement
+           5 … 15  : 10'-0" Covered Lanai (Rfd. Pavers)
+          15 … 45  : 30'-0" rear wall of the two-story residence
+          45 … 50  : 5'-0" right side yard / easement
+       z = -12 … 40 (north → south, matching the survey sheet orientation)
+         -12 … 0   : Covered Lanai recessed 12'-0" into the house footprint
+           0 … 40  : 40'-0" backyard depth to rear property line (L2)
+       y = height above yard grade (ft)
+   ══════════════════════════════════════════════════════════════════════════ */
+const LOT = {
+  width: 50,          // 5' + 10' + 30' + 5' = 50'-0"
+  yardDepth: 40,      // rear house wall / lanai edge → rear property line L2
+  leftSetback: 5,     // 5'-0" D.E. & Access Easement
+  rightSetback: 5,    // 5'-0" D.E. & Access Easement
+  rearEasement: 5,    // 5'-0" D.E. & Access Easement along L2
+};
+
+const LANAI = {
+  x0: 5,
+  x1: 15,             // 10'-0" wide
+  z0: -12,
+  z1: 0,              // 12'-0" deep
+  slabHeight: 0.35,   // slight step up from yard grade to pavers
+  ceilingHeight: 9.2, // ASSUMED ground-floor lanai ceiling
+  columnSize: 1.0,    // corner stucco pier at (x0, z1)
+};
+
+// Extended covered lanai (32' wide × 16' deep = 40% of backyard depth, ~25.6% of yard)
+// + 2' open paver border on the south & right edges
+const EXT = {
+  x0: 5,
+  x1: 37,             // 32'-0" wide (respects 5' left setback, leaves 13' open on right)
+  z0: 0,
+  z1: 16,             // 16'-0" deep (40% of 40' backyard depth)
+  paverBorder: 2.0,   // 2'-0" open paver border outside screened bays
+};
+
+const HOUSE = {
+  x0: 5,
+  x1: 45,             // 40'-0" total house width (10' lanai + 30' rear wall)
+  zRear: 0,
+  zFrontCut: -20,     // rear 20 ft of house shown for context
+  groundHeight: 10.0, // ASSUMED ground-floor height
+  upperHeight: 19.5,  // ASSUMED two-story eave height
+  roofPeak: 25.0,     // ASSUMED hip roof ridge height
+  overhang: 1.25,     // roof eave overhang
+};
+
+const FENCE = {
+  height: 6.0,        // standard 6 ft white vinyl privacy fence
+  postSize: 0.42,     // 5" × 5" vinyl post
+  panelSpan: 8.0,     // 8 ft panel sections
+  thickness: 0.14,
+  leftReturnZ: -12.0, // left fence runs past the lanai and returns to house at z = -12
+  rightReturnZ: 0.0,  // right fence returns to house at z = 0
+};
+
+/* ── Deterministic PRNG for procedural textures ─────────────────────────── */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/* ── Renderer and scene ─────────────────────────────────────────────────── */
+const host = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+host.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+Object.assign(labelRenderer.domElement.style, { position: 'fixed', inset: '0', pointerEvents: 'none' });
+host.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+const sky = new THREE.Color('#dfe8f0');
+scene.background = sky;
+scene.fog = new THREE.Fog(sky, 140, 320);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+// Warm Florida sunlight coming from south-west
+scene.add(new THREE.HemisphereLight('#f4f8ff', '#bfc6b5', 1.25));
+const sun = new THREE.DirectionalLight('#fff5e4', 2.5);
+const sunTarget = new THREE.Vector3(LOT.width / 2, 0, LOT.yardDepth / 2 - 4);
+sun.position.copy(sunTarget).add(new THREE.Vector3(-32, 52, 28));
+sun.target.position.copy(sunTarget);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 5, far: 160 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.06;
+scene.add(sun, sun.target);
+
+/* ── Procedural Canvas Textures ─────────────────────────────────────────── */
+function canvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  t.anisotropy = 8;
+  return t;
+}
+
+// Lush St. Augustine / Bermuda lawn grass with subtle mowing stripes
+function grassTexture(widthFt, depthFt) {
+  return canvasTexture(512, 512, (g, w, h) => {
+    const r = rng(42);
+    g.fillStyle = '#5c8c3e';
+    g.fillRect(0, 0, w, h);
+    // Subtle mowing stripes
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)';
+      g.fillRect(i * (w / 4), 0, w / 4, h);
+    }
+    const tones = ['#4e7d32', '#649844', '#72a84e', '#46702c', '#7fb458', '#568438'];
+    g.lineCap = 'round';
+    for (let i = 0; i < 6500; i++) {
+      const x = r() * w;
+      const y = r() * h;
+      const a = r() * Math.PI * 2;
+      const l = 3 + r() * 7;
+      g.lineWidth = 1 + r() * 1.4;
+      g.strokeStyle = tones[Math.floor(r() * tones.length)];
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.stroke();
+    }
+  }, widthFt / 12, depthFt / 12);
+}
+
+// Interlocking brick pavers for the Covered Lanai ("Rfd. Pavers")
+function paverTexture(widthFt, depthFt) {
+  return canvasTexture(256, 256, (g, w, h) => {
+    const r = rng(19);
+    g.fillStyle = '#8d877d'; // sand joints
+    g.fillRect(0, 0, w, h);
+    const tones = ['#c8bfb2', '#bfb5a7', '#d1c8bc', '#b6ac9e', '#c4bbb0'];
+    const rows = 8;
+    const cols = 4;
+    const rh = h / rows;
+    const cw = w / cols;
+    for (let row = 0; row < rows; row++) {
+      const offset = (row % 2) * (cw / 2);
+      for (let col = -1; col <= cols; col++) {
+        const x = col * cw + offset;
+        const y = row * rh;
+        g.fillStyle = tones[Math.floor(r() * tones.length)];
+        g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+        // Subtle paver surface speckle
+        g.fillStyle = `rgba(255,255,255,${0.04 + r() * 0.05})`;
+        g.fillRect(x + 3, y + 3, cw - 6, 3);
+      }
+    }
+  }, widthFt / 2.2, depthFt / 2.2);
+}
+
+// Subtle exterior stucco texture
+function stuccoTexture(wFt, hFt) {
+  return canvasTexture(256, 256, (g, w, h) => {
+    const r = rng(77);
+    g.fillStyle = '#ece6db';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4000; i++) {
+      const v = 225 + Math.floor(r() * 20);
+      g.fillStyle = `rgba(${v}, ${v - 5}, ${v - 12}, 0.35)`;
+      g.fillRect(r() * w, r() * h, 2, 2);
+    }
+  }, wFt / 8, hFt / 8);
+}
+
+// Architectural shingle roof texture
+function shingleTexture(wFt, dFt) {
+  return canvasTexture(256, 256, (g, w, h) => {
+    const r = rng(11);
+    g.fillStyle = '#5a5c60';
+    g.fillRect(0, 0, w, h);
+    const rows = 8;
+    const rh = h / rows;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < 4; col++) {
+        const shade = 78 + Math.floor(r() * 24);
+        g.fillStyle = `rgb(${shade}, ${shade + 1}, ${shade + 4})`;
+        g.fillRect(col * 64 + ((row % 2) * 32) - 32, row * rh + 1, 63, rh - 2);
+      }
+      g.fillStyle = 'rgba(20, 22, 26, 0.35)';
+      g.fillRect(0, row * rh, w, 2);
+    }
+  }, wFt / 6, dFt / 6);
+}
+
+// White vinyl privacy fence tongue-and-groove vertical slats
+function vinylFenceTexture(lengthFt, heightFt) {
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#f5f5f2';
+    g.fillRect(0, 0, w, h);
+    const slats = 12;
+    const sw = w / slats;
+    for (let i = 0; i < slats; i++) {
+      g.fillStyle = i % 2 === 0 ? '#f7f7f4' : '#f1f1ed';
+      g.fillRect(i * sw, 0, sw, h);
+      g.fillStyle = 'rgba(120, 128, 134, 0.22)';
+      g.fillRect(i * sw, 0, 1.5, h);
+    }
+  }, lengthFt / 8, heightFt / 6);
+}
+
+const mat = (color, roughness = 0.88, extra = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+
+const MAT = {
+  surround: mat('#cfd8c8', 1.0),
+  stucco: mat('#ffffff', 0.9, { map: stuccoTexture(30, 16) }),
+  trim: mat('#f7f5f0', 0.6),
+  soffit: mat('#e9e5dc', 0.85),
+  lanaiCeiling: mat('#f2efe8', 0.85),
+  glass: mat('#3a505e', 0.08, { metalness: 0.35, transparent: true, opacity: 0.78 }),
+  frame: mat('#d8dad9', 0.45, { metalness: 0.2 }),
+  vinylPost: mat('#f8f8f5', 0.38),
+  vinylRail: mat('#f3f3ef', 0.42),
+  hardware: mat('#2b3137', 0.35, { metalness: 0.75 }),
+  interior: mat('#d9d4c9', 0.92),
+  acUnit: mat('#9da5aa', 0.55, { metalness: 0.35 }),
+  concrete: mat('#cbc7be', 0.92),
+};
+
+/* ── Helpers ────────────────────────────────────────────────────────────── */
+const pickFloors = [];
+const animations = [];
+
+function box(w, h, d, material, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+const labels = new THREE.Group();
+scene.add(labels);
+
+function tag(text, pos, cls = '') {
+  const el = document.createElement('div');
+  el.className = cls ? `tag ${cls}` : 'tag';
+  el.textContent = text;
+  const obj = new CSS2DObject(el);
+  obj.position.set(...pos);
+  labels.add(obj);
+  return obj;
+}
+
+function dimension(a, b, text) {
+  const p1 = new THREE.Vector3(...a);
+  const p2 = new THREE.Vector3(...b);
+  const dir = p2.clone().sub(p1);
+  const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(0.45);
+  const pts = [
+    p1, p2,
+    p1.clone().sub(perp), p1.clone().add(perp),
+    p2.clone().sub(perp), p2.clone().add(perp),
+  ];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#1d2730', transparent: true, opacity: 0.55 }));
+  labels.add(line);
+  const mid = p1.clone().add(p2).multiplyScalar(0.5);
+  mid.y += 0.35;
+  tag(text, mid.toArray(), 'dim');
+}
+
+/* ── Surrounding context ground ─────────────────────────────────────────── */
+const surround = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), MAT.surround);
+surround.rotation.x = -Math.PI / 2;
+surround.position.set(LOT.width / 2, -0.06, LOT.yardDepth / 2);
+surround.receiveShadow = true;
+surround.userData.noPick = true;
+scene.add(surround);
+
+/* ── Backyard & Side-Yard Grass ─────────────────────────────────────────── */
+const grassGroup = new THREE.Group();
+scene.add(grassGroup);
+
+function addLawnPatch(x0, x1, z0, z1, name) {
+  const w = x1 - x0;
+  const d = z1 - z0;
+  const lawnMat = mat('#ffffff', 0.96, { map: grassTexture(w, d) });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), lawnMat);
+  m.position.set((x0 + x1) / 2, -0.04, (z0 + z1) / 2);
+  m.receiveShadow = true;
+  m.castShadow = false;
+  m.userData.ground = true;
+  m.userData.zone = name;
+  grassGroup.add(m);
+  pickFloors.push(m);
+  return m;
+}
+
+// Main backyard lawn: full 50' × 40'
+addLawnPatch(0, LOT.width, 0, LOT.yardDepth, 'Backyard lawn');
+// Left side-yard grass strip (alongside the Covered Lanai, inside the fence)
+addLawnPatch(0, LOT.leftSetback, FENCE.leftReturnZ, 0, 'Left side yard');
+// Left & right side-yard grass outside the fence return for clean visual continuity
+addLawnPatch(0, LOT.leftSetback, HOUSE.zFrontCut, FENCE.leftReturnZ, 'Left side yard');
+addLawnPatch(LOT.width - LOT.rightSetback, LOT.width, HOUSE.zFrontCut, 0, 'Right side yard');
+
+/* ── Covered Lanai (10'-0" × 12'-0", Rfd. Pavers) ───────────────────────── */
+const lanaiGroup = new THREE.Group();
+scene.add(lanaiGroup);
+
+const lanaiW = LANAI.x1 - LANAI.x0;
+const lanaiD = LANAI.z1 - LANAI.z0;
+const paverMat = mat('#ffffff', 0.88, { map: paverTexture(lanaiW, lanaiD) });
+const lanaiFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(lanaiW, LANAI.slabHeight, lanaiD),
+  paverMat,
+);
+lanaiFloor.position.set((LANAI.x0 + LANAI.x1) / 2, LANAI.slabHeight / 2, (LANAI.z0 + LANAI.z1) / 2);
+lanaiFloor.receiveShadow = true;
+lanaiFloor.castShadow = true;
+lanaiFloor.userData.ground = true;
+lanaiFloor.userData.zone = 'Covered Lanai (Pavers)';
+lanaiGroup.add(lanaiFloor);
+pickFloors.push(lanaiFloor);
+
+// Subtle concrete edging around the open edges of the pavers
+box(lanaiW + 0.16, 0.06, 0.25, MAT.concrete, (LANAI.x0 + LANAI.x1) / 2, 0.03, LANAI.z1 + 0.12, lanaiGroup);
+box(0.25, 0.06, lanaiD + 0.16, MAT.concrete, LANAI.x0 - 0.12, 0.03, (LANAI.z0 + LANAI.z1) / 2, lanaiGroup);
+
+// Corner structural stucco column at the outer rear-left corner of the lanai (x = 5, z = 0)
+const col = LANAI.columnSize;
+box(
+  col,
+  HOUSE.groundHeight - LANAI.slabHeight,
+  col,
+  MAT.stucco,
+  LANAI.x0 + col / 2,
+  LANAI.slabHeight + (HOUSE.groundHeight - LANAI.slabHeight) / 2,
+  LANAI.z1 - col / 2,
+  lanaiGroup,
+);
+// Column base & capital trim
+box(col + 0.18, 0.35, col + 0.18, MAT.trim, LANAI.x0 + col / 2, LANAI.slabHeight + 0.175, LANAI.z1 - col / 2, lanaiGroup);
+box(col + 0.16, 0.3, col + 0.16, MAT.trim, LANAI.x0 + col / 2, LANAI.ceilingHeight - 0.15, LANAI.z1 - col / 2, lanaiGroup);
+
+// Overhead stucco header beams along the two open sides (dashed lines on the floor plan)
+const beamH = HOUSE.groundHeight - LANAI.ceilingHeight;
+// Rear open side (z = 0, from x = 5 to x = 15)
+box(lanaiW, beamH, 0.85, MAT.stucco, (LANAI.x0 + LANAI.x1) / 2, LANAI.ceilingHeight + beamH / 2, LANAI.z1 - 0.425, lanaiGroup);
+// Left open side (x = 5, from z = -12 to z = 0)
+box(0.85, beamH, lanaiD, MAT.stucco, LANAI.x0 + 0.425, LANAI.ceilingHeight + beamH / 2, (LANAI.z0 + LANAI.z1) / 2, lanaiGroup);
+
+// Covered lanai ceiling soffit & recessed LED downlight
+const ceilingMesh = box(lanaiW, 0.2, lanaiD, MAT.lanaiCeiling, (LANAI.x0 + LANAI.x1) / 2, LANAI.ceilingHeight + 0.1, (LANAI.z0 + LANAI.z1) / 2, lanaiGroup);
+const lightTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24), MAT.trim);
+lightTrim.position.set((LANAI.x0 + LANAI.x1) / 2, LANAI.ceilingHeight - 0.01, (LANAI.z0 + LANAI.z1) / 2);
+lanaiGroup.add(lightTrim);
+const lightBulb = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.24, 0.24, 0.07, 24),
+  new THREE.MeshBasicMaterial({ color: '#fff8e7' }),
+);
+lightBulb.position.set((LANAI.x0 + LANAI.x1) / 2, LANAI.ceilingHeight - 0.02, (LANAI.z0 + LANAI.z1) / 2);
+lanaiGroup.add(lightBulb);
+
+/* ── Sliding Glass Door on the back wall of the Covered Lanai (z = -12) ── */
+const sliderGroup = new THREE.Group();
+lanaiGroup.add(sliderGroup);
+
+const doorW = 6.5;   // 6'-6" wide sliding glass door centered in the 10'-0" lanai wall
+const doorH = 7.8;   // 8'-0" slider
+const doorCx = (LANAI.x0 + LANAI.x1) / 2;
+const doorBaseY = LANAI.slabHeight;
+const doorZ = LANAI.z0;
+
+// Outer frame
+const ft = 0.16;
+box(doorW + ft * 2, ft, 0.45, MAT.frame, doorCx, doorBaseY + doorH + ft / 2, doorZ, sliderGroup);
+box(doorW + ft * 2, 0.08, 0.45, MAT.frame, doorCx, doorBaseY + 0.04, doorZ, sliderGroup);
+box(ft, doorH, 0.45, MAT.frame, doorCx - doorW / 2 - ft / 2, doorBaseY + doorH / 2, doorZ, sliderGroup);
+box(ft, doorH, 0.45, MAT.frame, doorCx + doorW / 2 + ft / 2, doorBaseY + doorH / 2, doorZ, sliderGroup);
+
+// Dark interior backing behind the slider so it looks like a real room inside
+box(doorW, doorH, 0.1, mat('#3b4248', 0.95), doorCx, doorBaseY + doorH / 2, doorZ - 0.35, sliderGroup);
+
+function makeSliderPanel(width, height, zOffset) {
+  const g = new THREE.Group();
+  const s = 0.16;
+  box(width, s, 0.12, MAT.frame, 0, height - s / 2, zOffset, g);
+  box(width, s, 0.12, MAT.frame, 0, s / 2, zOffset, g);
+  box(s, height, 0.12, MAT.frame, -width / 2 + s / 2, height / 2, zOffset, g);
+  box(s, height, 0.12, MAT.frame, width / 2 - s / 2, height / 2, zOffset, g);
+  const pane = new THREE.Mesh(new THREE.BoxGeometry(width - s * 2, height - s * 2, 0.04), MAT.glass);
+  pane.position.set(0, height / 2, zOffset);
+  g.add(pane);
+  return g;
+}
+
+const panelW = doorW / 2 + 0.08;
+// Fixed right panel
+const fixedPanel = makeSliderPanel(panelW, doorH - 0.12, -0.07);
+fixedPanel.position.set(doorCx + doorW / 4 - 0.04, doorBaseY + 0.06, doorZ);
+sliderGroup.add(fixedPanel);
+
+// Sliding left panel (slides toward the right panel)
+const slidingPanel = makeSliderPanel(panelW, doorH - 0.12, 0.07);
+const closedX = doorCx - doorW / 4 + 0.04;
+const openX = doorCx + doorW / 4 - 0.18;
+slidingPanel.position.set(closedX, doorBaseY + 0.06, doorZ);
+// Door handle
+box(0.08, 0.75, 0.18, MAT.hardware, -panelW / 2 + 0.25, doorH * 0.46, 0.12, slidingPanel);
+sliderGroup.add(slidingPanel);
+
+let sliderTarget = 0;
+let sliderPos = 0;
+animations.push((dt) => {
+  if (Math.abs(sliderTarget - sliderPos) < 0.001) return;
+  sliderPos += (sliderTarget - sliderPos) * Math.min(1, dt * 7);
+  slidingPanel.position.x = THREE.MathUtils.lerp(closedX, openX, sliderPos);
+});
+
+/* ── Rear Section of the Two-Story Residence (Context) ──────────────────── */
+const houseGround = new THREE.Group();
+scene.add(houseGround);
+
+// Right main ground-floor mass: x = 15 → 45 (30 ft wide), z = -20 → 0
+const rightMassW = HOUSE.x1 - LANAI.x1; // 30 ft
+const houseDepth = HOUSE.zRear - HOUSE.zFrontCut; // 20 ft
+box(
+  rightMassW,
+  HOUSE.groundHeight,
+  houseDepth,
+  MAT.stucco,
+  (LANAI.x1 + HOUSE.x1) / 2,
+  HOUSE.groundHeight / 2,
+  (HOUSE.zFrontCut + HOUSE.zRear) / 2,
+  houseGround,
+);
+
+// Ground-floor mass behind the Covered Lanai: x = 5 → 15, z = -20 → -12
+const behindLanaiD = LANAI.z0 - HOUSE.zFrontCut; // 8 ft
+// Build the wall at z = -12 around the sliding glass door so the slider sits cleanly
+const sideWallW = (lanaiW - doorW) / 2;
+box(lanaiW, HOUSE.groundHeight, behindLanaiD - 0.5, MAT.stucco, (LANAI.x0 + LANAI.x1) / 2, HOUSE.groundHeight / 2, HOUSE.zFrontCut + (behindLanaiD - 0.5) / 2, houseGround);
+box(sideWallW, HOUSE.groundHeight, 0.55, MAT.stucco, LANAI.x0 + sideWallW / 2, HOUSE.groundHeight / 2, LANAI.z0 - 0.275, houseGround);
+box(sideWallW, HOUSE.groundHeight, 0.55, MAT.stucco, LANAI.x1 - sideWallW / 2, HOUSE.groundHeight / 2, LANAI.z0 - 0.275, houseGround);
+const headerH = HOUSE.groundHeight - (doorBaseY + doorH);
+box(doorW, headerH, 0.55, MAT.stucco, doorCx, doorBaseY + doorH + headerH / 2, LANAI.z0 - 0.275, houseGround);
+
+// Decorative ground-floor windows on the 30' rear house wall (z = 0)
+function addWindow(cx, cy, w, h, z, parent, cols = 2) {
+  const g = new THREE.Group();
+  const f = 0.16;
+  box(w + f * 2, f, 0.22, MAT.trim, cx, cy + h / 2 + f / 2, z + 0.05, g);
+  box(w + f * 2, f * 1.2, 0.28, MAT.trim, cx, cy - h / 2 - f / 2, z + 0.07, g);
+  box(f, h, 0.22, MAT.trim, cx - w / 2 - f / 2, cy, z + 0.05, g);
+  box(f, h, 0.22, MAT.trim, cx + w / 2 + f / 2, cy, z + 0.05, g);
+  // Horizontal meeting rail
+  box(w, 0.08, 0.14, MAT.frame, cx, cy, z + 0.06, g);
+  // Vertical mullions dividing into `cols` equal columns
+  for (let i = 1; i < cols; i++) {
+    const mx = cx - w / 2 + (w * i) / cols;
+    box(cols >= 3 ? 0.14 : 0.08, h, 0.16, MAT.frame, mx, cy, z + 0.06, g);
+  }
+  const pane = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), MAT.glass);
+  pane.position.set(cx, cy, z + 0.02);
+  g.add(pane);
+  parent.add(g);
+}
+
+// Ground-floor rear windows on the 30' rear house wall (single 3-column window tucked cleanly above kitchen return)
+addWindow(26.0, 5.75, 9.0, 4.3, HOUSE.zRear, houseGround, 3);
+addWindow(41.2, 5.4, 3.6, 4.8, HOUSE.zRear, houseGround);
+
+// Architectural horizontal stucco band between 1st & 2nd floor
+box(HOUSE.x1 - HOUSE.x0 + 0.3, 0.45, houseDepth + 0.3, MAT.trim, (HOUSE.x0 + HOUSE.x1) / 2, HOUSE.groundHeight, (HOUSE.zFrontCut + HOUSE.zRear) / 2, houseGround);
+
+// Upper floor & hip roof (toggleable so you can inspect the lanai cleanly from above)
+const upperFloor = new THREE.Group();
+scene.add(upperFloor);
+
+const upperH = HOUSE.upperHeight - HOUSE.groundHeight;
+box(
+  HOUSE.x1 - HOUSE.x0,
+  upperH,
+  houseDepth,
+  MAT.stucco,
+  (HOUSE.x0 + HOUSE.x1) / 2,
+  HOUSE.groundHeight + upperH / 2,
+  (HOUSE.zFrontCut + HOUSE.zRear) / 2,
+  upperFloor,
+);
+
+// Second-floor rear windows
+addWindow(10.0, HOUSE.groundHeight + 4.8, 4.5, 4.6, HOUSE.zRear, upperFloor);
+addWindow(23.5, HOUSE.groundHeight + 4.8, 5.5, 4.6, HOUSE.zRear, upperFloor);
+addWindow(36.5, HOUSE.groundHeight + 4.8, 5.5, 4.6, HOUSE.zRear, upperFloor);
+
+// Roof overhang soffit & fascia
+const roofW = (HOUSE.x1 - HOUSE.x0) + HOUSE.overhang * 2;
+const roofD = houseDepth + HOUSE.overhang * 2;
+box(roofW, 0.5, roofD, MAT.soffit, (HOUSE.x0 + HOUSE.x1) / 2, HOUSE.upperHeight + 0.25, (HOUSE.zFrontCut + HOUSE.zRear) / 2, upperFloor);
+
+// Hip roof prism over the rear house section
+const roofH = HOUSE.roofPeak - (HOUSE.upperHeight + 0.5);
+const roofMat = mat('#ffffff', 0.85, { map: shingleTexture(roofW, roofD) });
+const roofGeo = new THREE.ConeGeometry(1, roofH, 4);
+roofGeo.rotateY(Math.PI / 4);
+const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+roofMesh.scale.set(roofW / Math.SQRT2, 1, roofD / Math.SQRT2);
+roofMesh.position.set((HOUSE.x0 + HOUSE.x1) / 2, HOUSE.upperHeight + 0.5 + roofH / 2, (HOUSE.zFrontCut + HOUSE.zRear) / 2);
+roofMesh.castShadow = true;
+roofMesh.receiveShadow = true;
+upperFloor.add(roofMesh);
+
+/* ── Perimeter Privacy Fence (Whole Backyard + Lanai Side) ──────────────── */
+const fenceGroup = new THREE.Group();
+scene.add(fenceGroup);
+
+function addFencePost(x, z) {
+  const h = FENCE.height + 0.22;
+  box(FENCE.postSize, h, FENCE.postSize, MAT.vinylPost, x, h / 2, z, fenceGroup);
+  // Pyramid post cap
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(FENCE.postSize * 0.82, 0.2, 4), MAT.vinylPost);
+  cap.rotation.y = Math.PI / 4;
+  cap.position.set(x, h + 0.1, z);
+  cap.castShadow = true;
+  fenceGroup.add(cap);
+}
+
+function addFenceRun(x0, z0, x1, z1, includeStartPost = true, includeEndPost = true, isGate = false) {
+  const dx = x1 - x0;
+  const dz = z1 - z0;
+  const len = Math.hypot(dx, dz);
+  const angle = Math.atan2(dx, dz); // rotation around Y so local +Z points along run
+  const sections = Math.max(1, Math.round(len / FENCE.panelSpan));
+  const step = len / sections;
+
+  for (let i = 0; i <= sections; i++) {
+    if (i === 0 && !includeStartPost) continue;
+    if (i === sections && !includeEndPost) continue;
+    const t = i / sections;
+    addFencePost(x0 + dx * t, z0 + dz * t);
+  }
+
+  for (let i = 0; i < sections; i++) {
+    const tMid = (i + 0.5) / sections;
+    const cx = x0 + dx * tMid;
+    const cz = z0 + dz * tMid;
+    const panelLen = step - FENCE.postSize * 0.85;
+
+    const sec = new THREE.Group();
+    sec.position.set(cx, 0, cz);
+    sec.rotation.y = angle;
+
+    // Slatted vinyl panel
+    const panelMat = mat('#ffffff', 0.45, { map: vinylFenceTexture(panelLen, FENCE.height - 0.5) });
+    box(FENCE.thickness, FENCE.height - 0.5, panelLen, panelMat, 0, FENCE.height / 2 + 0.05, 0, sec);
+    // Top & bottom rails
+    box(FENCE.thickness + 0.1, 0.28, panelLen, MAT.vinylRail, 0, FENCE.height - 0.14, 0, sec);
+    box(FENCE.thickness + 0.1, 0.28, panelLen, MAT.vinylRail, 0, 0.28, 0, sec);
+
+    if (isGate) {
+      // Gate frame & black latch/hinges
+      box(FENCE.thickness + 0.14, FENCE.height - 0.2, 0.16, MAT.vinylPost, 0, FENCE.height / 2 + 0.05, -panelLen / 2 + 0.08, sec);
+      box(FENCE.thickness + 0.14, FENCE.height - 0.2, 0.16, MAT.vinylPost, 0, FENCE.height / 2 + 0.05, panelLen / 2 - 0.08, sec);
+      box(0.28, 0.45, 0.18, MAT.hardware, 0, 3.6, panelLen / 2 - 0.2, sec);
+      box(0.26, 0.22, 0.35, MAT.hardware, 0, 1.4, -panelLen / 2 + 0.2, sec);
+      box(0.26, 0.22, 0.35, MAT.hardware, 0, 4.8, -panelLen / 2 + 0.2, sec);
+    }
+
+    fenceGroup.add(sec);
+  }
+}
+
+const fi = FENCE.postSize / 2; // inset slightly inside property line
+// Back fence along rear property line L2 (z = 40, x = 0 → 50)
+addFenceRun(fi, LOT.yardDepth - fi, LOT.width - fi, LOT.yardDepth - fi, true, true);
+// Left fence along left property line (x = 0, z = -12 → 40)
+addFenceRun(fi, FENCE.leftReturnZ, fi, LOT.yardDepth - fi, true, false);
+// Left side return with walk gate connecting left fence to house wall at z = -12 (x = 0 → 5)
+addFenceRun(fi, FENCE.leftReturnZ, LOT.leftSetback - 0.05, FENCE.leftReturnZ, false, true, true);
+// Right fence along right property line (x = 50, z = 0 → 40)
+addFenceRun(LOT.width - fi, FENCE.rightReturnZ, LOT.width - fi, LOT.yardDepth - fi, true, false);
+// Right side return with walk gate connecting right fence to house wall at z = 0 (x = 45 → 50)
+addFenceRun(LOT.width - LOT.rightSetback + 0.05, FENCE.rightReturnZ, LOT.width - fi, FENCE.rightReturnZ, true, false, true);
+
+/* ── 5 ft Grid (backyard + lanai) ───────────────────────────────────────── */
+const gridY = 0.06;
+const gridPts = [];
+for (let x = 5; x < LOT.width; x += 5) gridPts.push(x, gridY, 0, x, gridY, LOT.yardDepth);
+for (let z = 5; z < LOT.yardDepth; z += 5) gridPts.push(0, gridY, z, LOT.width, gridY, z);
+const gridGeo = new THREE.BufferGeometry();
+gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+const grid = new THREE.LineSegments(
+  gridGeo,
+  new THREE.LineBasicMaterial({ color: '#1d2730', transparent: true, opacity: 0.16 }),
+);
+scene.add(grid);
+
+/* ── 5' D.E. & Access Easement dashed lines ─────────────────────────────── */
+const easementGroup = new THREE.Group();
+scene.add(easementGroup);
+
+function addDashedLine(a, b) {
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+  const line = new THREE.Line(
+    geo,
+    new THREE.LineDashedMaterial({ color: '#c4501a', dashSize: 1.0, gapSize: 0.7, transparent: true, opacity: 0.75 }),
+  );
+  line.computeLineDistances();
+  easementGroup.add(line);
+}
+
+const ey = 0.09;
+// Rear 5' easement (z = 35)
+addDashedLine([LOT.leftSetback, ey, LOT.yardDepth - LOT.rearEasement], [LOT.width - LOT.rightSetback, ey, LOT.yardDepth - LOT.rearEasement]);
+// Left 5' easement (x = 5)
+addDashedLine([LOT.leftSetback, ey, 0], [LOT.leftSetback, ey, LOT.yardDepth]);
+// Right 5' easement (x = 45)
+addDashedLine([LOT.width - LOT.rightSetback, ey, 0], [LOT.width - LOT.rightSetback, ey, LOT.yardDepth]);
+
+const easeEl = document.createElement('div');
+easeEl.className = 'tag easement';
+easeEl.textContent = "5' D.E. & Access Easement";
+const easeTag = new CSS2DObject(easeEl);
+easeTag.position.set(LOT.width / 2, 0.2, LOT.yardDepth - LOT.rearEasement / 2);
+easementGroup.add(easeTag);
+
+/* ── v2 Extended Covered Lanai, Motorized Screens, Argentine Kitchen & Dining ── */
+const patioExt = buildPatioExtension({
+  scene,
+  LANAI,
+  HOUSE,
+  EXT,
+  MAT,
+  box,
+  canvasTexture,
+  paverTexture,
+  shingleTexture,
+  rng,
+  pickFloors,
+  animations,
+});
+
+buildArgentineKitchen({
+  scene,
+  LANAI,
+  EXT,
+  MAT,
+  box,
+  canvasTexture,
+  rng,
+});
+
+buildDiningArea({
+  scene,
+  LANAI,
+  EXT,
+  box,
+  canvasTexture,
+  rng,
+});
+
+buildLoungeArea({
+  scene,
+  LANAI,
+  box,
+  canvasTexture,
+  rng,
+});
+
+/* ── Labels & Dimensions ────────────────────────────────────────────────── */
+const dimY = FENCE.height + 0.55;
+// Total width along back fence
+dimension([0, dimY, LOT.yardDepth], [LOT.width, dimY, LOT.yardDepth], "50'-0\" lot width");
+// Backyard depth along right fence
+dimension([LOT.width, dimY, 0], [LOT.width, dimY, LOT.yardDepth], "40'-0\" backyard depth");
+// Extended covered lanai dimensions (32' × 16')
+dimension([EXT.x0, 0.5, EXT.z1 + EXT.paverBorder + 1.4], [EXT.x1, 0.5, EXT.z1 + EXT.paverBorder + 1.4], "32'-0\" covered extension");
+dimension([EXT.x1 + EXT.paverBorder + 1.4, 0.5, EXT.z0], [EXT.x1 + EXT.paverBorder + 1.4, 0.5, EXT.z1], "16'-0\" depth (40% yard)");
+// Original lanai depth
+dimension([LANAI.x0 - 1.2, 0.45, LANAI.z0], [LANAI.x0 - 1.2, 0.45, LANAI.z1], "12'-0\"");
+
+tag('0, 0', [0, 0.15, 0], 'origin');
+tag("Sitting Nook · 2 Swivel Chairs", [13.2, 2.2, -5.5]);
+tag("Argentine Parrilla & Kitchen · 14'", [EXT.x1 - 2.4, 5.2, 8.0]);
+tag("Horno de Barro · Clay Oven", [EXT.x1 - 2.2, 5.2, 13.0]);
+tag("Wrap-Around Bar Peninsula · 4 Stools", [27.8, 3.8, 7.6]);
+tag("Dining · 8-Seat Teak Table", [15.2, 3.6, 8.0]);
+tag("Wood Ceiling · Fans · Cove LEDs · 4 Speakers", [11.5, LANAI.ceilingHeight - 0.6, 4.5]);
+tag("Motorized Mosquito Screens", [13.5, 4.5, EXT.z1 - 0.5]);
+tag('Open Lawn · ~74% of yard', [LOT.width / 2, 0.4, 29.0]);
+tag("5' Side Gate", [LOT.leftSetback / 2, FENCE.height + 0.7, FENCE.leftReturnZ]);
+tag("5' Side Gate", [LOT.width - LOT.rightSetback / 2, FENCE.height + 0.7, FENCE.rightReturnZ]);
+tag('Rear Property Line (L2)', [LOT.width / 2, FENCE.height + 0.7, LOT.yardDepth + 1.5]);
+
+// Sidebar summary
+const backyardSqFt = LOT.width * LOT.yardDepth;
+const origLanaiSqFt = lanaiW * lanaiD;
+const extCoveredSqFt = (EXT.x1 - EXT.x0) * (EXT.z1 - EXT.z0);
+const totalCoveredSqFt = origLanaiSqFt + extCoveredSqFt;
+const extPaverSqFt = (EXT.x1 - EXT.x0 + EXT.paverBorder) * (EXT.z1 - EXT.z0 + EXT.paverBorder);
+const remainingLawnSqFt = backyardSqFt - extPaverSqFt;
+document.querySelector('#info .size').innerHTML = [
+  `<b>50'-0" × 40'-0"</b> · ${backyardSqFt.toLocaleString()} sq ft backyard`,
+  `<span>Covered Lanai (total): ${totalCoveredSqFt} sq ft (10'×12' + 32'×16')</span>`,
+  `<span>Extended Pavers: ${extPaverSqFt} sq ft · Open Lawn: ${remainingLawnSqFt.toLocaleString()} sq ft (~${Math.round((remainingLawnSqFt / backyardSqFt) * 100)}%)</span>`,
+].join('<br>');
+
+/* ── Cameras and Views ──────────────────────────────────────────────────── */
+const VIEWS = {
+  aerial: { pos: [-18, 36, 62], target: [22, 3, 12], fov: 42 },
+  top: { ortho: true, center: [LOT.width / 2, 14], span: 68 },
+  lanai: { pos: [8.8, 5.4, 14.2], target: [24.0, 4.8, 7.5], fov: 62 },
+  lounge: { pos: [7.6, 5.0, 2.6], target: [12.4, 3.2, -5.8], fov: 58 },
+  kitchen: { pos: [21.5, 5.4, 12.6], target: [31.5, 3.8, 7.6], fov: 58 },
+  rear: { pos: [26, 6.2, 36], target: [21, 5.5, 4], fov: 56 },
+  side: { pos: [-16, 16, 22], target: [21, 4.5, 8], fov: 48 },
+};
+
+const persp = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.2, 600);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 400);
+ortho.up.set(0, 0, -1); // screen-up = -z (North up, matching the survey sheet)
+
+function fitOrtho() {
+  const half = VIEWS.top.span / 2;
+  const aspect = window.innerWidth / window.innerHeight;
+  Object.assign(ortho, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
+  ortho.updateProjectionMatrix();
+}
+fitOrtho();
+
+const orbitP = new OrbitControls(persp, renderer.domElement);
+const orbitO = new OrbitControls(ortho, renderer.domElement);
+orbitO.enableRotate = false;
+for (const c of [orbitP, orbitO]) {
+  c.enableDamping = true;
+  c.dampingFactor = 0.08;
+}
+orbitP.maxPolarAngle = Math.PI * 0.495;
+orbitP.minDistance = 3;
+orbitP.maxDistance = 190;
+
+let camera = persp;
+let controls = orbitP;
+let flight = null;
+
+function useCamera(isOrtho) {
+  camera = isOrtho ? ortho : persp;
+  controls = isOrtho ? orbitO : orbitP;
+  orbitP.enabled = !isOrtho;
+  orbitO.enabled = isOrtho;
+}
+
+function applyPose({ pos, target, fov }) {
+  persp.position.copy(pos);
+  orbitP.target.copy(target);
+  persp.fov = fov;
+  persp.updateProjectionMatrix();
+  orbitP.update();
+}
+
+function setView(name, animate = true) {
+  if (!VIEWS[name]) name = 'aerial';
+  const v = VIEWS[name];
+  document.querySelectorAll('.views button').forEach((b) => b.classList.toggle('on', b.dataset.view === name));
+  history.replaceState(null, '', `#${name}`);
+  flight = null;
+  if (v.ortho) {
+    useCamera(true);
+    ortho.zoom = 1;
+    fitOrtho();
+    ortho.position.set(v.center[0], 120, v.center[1]);
+    orbitO.target.set(v.center[0], 0, v.center[1]);
+    orbitO.update();
+    return;
+  }
+  const fromOrtho = camera === ortho;
+  useCamera(false);
+  const to = { pos: new THREE.Vector3(...v.pos), target: new THREE.Vector3(...v.target), fov: v.fov };
+  if (!animate || fromOrtho) return applyPose(to);
+  flight = { from: { pos: persp.position.clone(), target: orbitP.target.clone(), fov: persp.fov }, to, t0: performance.now() };
+}
+
+function stepFlight(now) {
+  if (!flight) return;
+  const k = Math.min(1, (now - flight.t0) / 700);
+  const e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+  applyPose({
+    pos: flight.from.pos.clone().lerp(flight.to.pos, e),
+    target: flight.from.target.clone().lerp(flight.to.target, e),
+    fov: THREE.MathUtils.lerp(flight.from.fov, flight.to.fov, e),
+  });
+  if (k === 1) flight = null;
+}
+
+orbitP.addEventListener('start', () => (flight = null));
+document.querySelectorAll('.views button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+window.addEventListener('hashchange', () => setView(location.hash.slice(1)));
+
+/* ── Toggles ────────────────────────────────────────────────────────────── */
+const onToggle = (id, apply) =>
+  document.getElementById(id).addEventListener('change', (e) => apply(e.target.checked));
+onToggle('show-grid', (on) => (grid.visible = on));
+onToggle('show-labels', (on) => (labels.visible = on));
+onToggle('show-easement', (on) => (easementGroup.visible = on));
+onToggle('show-upper', (on) => (upperFloor.visible = on));
+onToggle('show-ext-roof', (on) => (patioExt.extRoofGroup.visible = on));
+onToggle('lower-screens', (on) => patioExt.setScreensLowered(on));
+onToggle('run-fans', (on) => patioExt.setFansRunning(on));
+onToggle('cove-lights', (on) => patioExt.setCoveLight(on));
+onToggle('open-slider', (on) => (sliderTarget = on ? 1 : 0));
+
+/* ── Floor Coordinate Readout ───────────────────────────────────────────── */
+const readout = document.getElementById('readout');
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const cursor = new THREE.Mesh(
+  new THREE.RingGeometry(0.25, 0.38, 36),
+  new THREE.MeshBasicMaterial({ color: '#c4501a', side: THREE.DoubleSide }),
+);
+cursor.rotation.x = -Math.PI / 2;
+cursor.visible = false;
+scene.add(cursor);
+
+renderer.domElement.addEventListener('pointermove', (event) => {
+  pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(pickFloors, false)[0];
+  cursor.visible = false;
+  readout.textContent = 'Point at the yard to read x / z (ft)';
+  if (!hit) return;
+  const p = hit.point;
+  cursor.position.set(p.x, p.y + 0.03, p.z);
+  cursor.visible = true;
+  const zone = hit.object.userData.zone ? ` · ${hit.object.userData.zone}` : '';
+  readout.textContent = `x ${p.x.toFixed(1)} ft · z ${p.z.toFixed(1)} ft${zone}`;
+});
+
+/* ── Resize and Render Loop ─────────────────────────────────────────────── */
+window.addEventListener('resize', () => {
+  persp.aspect = window.innerWidth / window.innerHeight;
+  persp.updateProjectionMatrix();
+  fitOrtho();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+setView(location.hash.slice(1), false);
+
+let lastFrame = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+  for (const step of animations) step(dt);
+  stepFlight(now);
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+  window.__sceneReady = true;
+});
+</script>
+</body>
+</html>
